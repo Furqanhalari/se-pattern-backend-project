@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor Client
+    participant Controller as OrderController
+    participant Service as OrderService
+    participant Factory as OrderFactory
+    participant Strategy as PaymentStrategy
+    participant Subject as OrderSubject
+    participant Email as EmailNotifier
+    participant Log as LogNotifier
+
+    Client->>Controller: place_order(request_data)
+    Controller->>Service: create_order(...)
+    Service->>Factory: create(order_type, ...)
+    Factory-->>Service: Order
+    Service->>Strategy: pay(amount)
+    Strategy-->>Service: paid_or_failed
+    Service->>Subject: notify(event, data)
+    Subject->>Email: update(event, data)
+    Subject->>Log: update(event, data)
+    Service-->>Controller: result
+    Controller-->>Client: response

@@ -1,0 +1,48 @@
+classDiagram
+    class OrderController {
+      +place_order(request_data)
+    }
+
+    class OrderService {
+      +create_order(user_id, order_type, amount, payment_method)
+      +set_payment_strategy(method, strategy)
+    }
+
+    class ConfigManager {
+      +get(key, default)
+      +reset_store()
+      <<Singleton>>
+    }
+
+    class OrderFactory {
+      +create(order_type, order_id, user_id, base_amount)
+    }
+
+    class PaymentStrategy {
+      <<interface>>
+      +pay(amount)
+    }
+    class CardPayment
+    class CashOnDelivery
+
+    class OrderSubject {
+      +attach(observer)
+      +notify(event, data)
+    }
+
+    class EmailNotifier {
+      +update(event, data)
+    }
+    class LogNotifier {
+      +update(event, data)
+    }
+
+    OrderController --> OrderService : uses
+    OrderService --> ConfigManager : reads_config_store
+    OrderService --> OrderFactory : creates_order
+    OrderService --> PaymentStrategy : executes_payment
+    CardPayment ..|> PaymentStrategy : implements
+    CashOnDelivery ..|> PaymentStrategy : implements
+    OrderService --> OrderSubject : publishes_events
+    OrderSubject --> EmailNotifier : notifies
+    OrderSubject --> LogNotifier : notifies
